@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كشري أبو خالد - منذ 1960</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --p:#D35400; --a:#F39C12; }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo',sans-serif; }
+    body { background: linear-gradient(rgba(0,0,0,0.92),rgba(0,0,0,0.95)), url('https://i.imgur.com/0b20L9J.jpg') center/cover fixed; color:#fff; min-height:100vh; }
+    header { position:fixed; top:0; width:100%; padding:15px; background:rgba(211,84,0,0.98); z-index:1000; text-align:center; backdrop-filter:blur(10px); }
+    .logo { font-size:2.8rem; font-weight:900; color:#fff; text-shadow:0 0 25px #F39C12; animation:g 2s infinite alternate; }
+    @keyframes g { from {text-shadow:0 0 20px #F39C12;} to {text-shadow:0 0 40px #fff;} }
+    .hero { padding:120px 20px 60px; text-align:center; }
+    .kimg { width:100%; max-width:500px; border-radius:30px; box-shadow:0 20px 40px rgba(243,156,18,0.6); animation:f 6s infinite; margin:20px auto; display:block; }
+    @keyframes f { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+    .container { max-width:500px; margin:30px auto; padding:30px; background:rgba(255,255,255,0.1); backdrop-filter:blur(15px); border-radius:25px; border:3px solid var(--a); }
+    h1 { font-size:3.5rem; background:linear-gradient(45deg,#F39C12,#fff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    input, select, button { width:100%; padding:16px; margin:12px 0; border:none; border-radius:15px; font-size:1.2rem; }
+    input, select { background:rgba(255,255,255,0.2); color:#fff; }
+    button { background:#F39C12; color:#000; font-weight:900; cursor:pointer; transition:0.4s; }
+    button:hover { background:#fff; transform:scale(1.05); }
+    .success { background:#27AE60; padding:25px; border-radius:20px; font-size:1.6rem; display:none; animation:p 2s infinite; }
+    @keyframes p { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+    #admin { display:none; padding:100px 20px; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; background:rgba(0,0,0,0.7); }
+    th, td { padding:15px; border:1px solid var(--a); text-align:center; }
+    th { background:var(--a); color:#000; }
+    .new { background:#E74C3C !important; animation:b 1s infinite; }
+    @keyframes b { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  </style>
+</head>
+<body>
+
+  <header><div class="logo">كشري أبو خالد</div></header>
+
+  <div class="hero">
+    <img src="https://i.imgur.com/0b20L9J.jpg" alt="كشري أبو خالد" class="kimg">
+    <h1>منذ ١٩٦٠</h1>
+    <p style="font-size:2rem;">الكشري الأصلي وبس</p>
+    <div style="font-size:7rem;">🍲</div>
+  </div>
+
+  <div class="container" id="form">
+    <input type="text" id="phone" placeholder="رقم الواتساب 01xxxxxxxxx" maxlength="11">
+    <select id="size">
+      <option value="صغير - ٢٠ جنيه">صغير - ٢٠ جنيه</option>
+      <option value="وسط - ٣٠ جنيه" selected>وسط - ٣٠ جنيه (الأكثر طلباً)</option>
+      <option value="كبير - ٤٠ جنيه">كبير - ٤٠ جنيه</option>
+    </select>
+    <input type="text" id="address" placeholder="العنوان كامل بالتفصيل">
+    <button onclick="sendOrder()">إرسال الطلب دلوقتي</button>
+
+    <div id="success" class="success">
+      تم بنجاح! الكشري هيوصلك خلال ١٥ دقيقة إن شاء الله 🚴♂️
+    </div>
+  </div>
+
+  <div id="admin">
+    <h1 style="text-align:center;color:#F39C12;">لوحة تحكم أبو خالد</h1>
+    <p style="text-align:center;">الطلبات بتتحدث كل 5 ثواني تلقائي</p>
+    <table id="table"><thead><tr>
+      <th>الوقت</th><th>الرقم</th><th>الحجم</th><th>السعر</th><th>العنوان</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+  // ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←
+  // غيّر الرقم ده برقمك أنت (صاحب المطعم)
+  const OWNER_NUMBER = "201111806908";  // ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←
+  // ←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←←
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDtgpGvYGHYww5U3cdnSCjHulkcski5-9o",
+    authDomain: "koshary-abokhaled.firebaseapp.com",
+    projectId: "koshary-abokhaled",
+    storageBucket: "koshary-abokhaled.firebasestorage.app",
+    messagingSenderId: "174944365602",
+    appId: "1:174944365602:web:587d41bc4246b0610f2e7b",
+    measurementId: "G-9B51DKCXZK"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  const sound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-tone-1077.mp3');
+
+  // صفحة الإدارة
+  if (location.search === "?admin=khaled1960") {
+    document.getElementById("form").style.display="none";
+    document.getElementById("admin").style.display="block";
+    loadOrders();
+    setInterval(loadOrders, 5000);
+  }
+
+  function sendOrder() {
+    const phone = document.getElementById("phone").value.trim();
+    const sizeText = document.getElementById("size").value;
+    const address = document.getElementById("address").value.trim();
+
+    if (!/^01[0125][0-9]{8}$/.test(phone)) return alert("رقم الواتساب غلط!");
+    if (address.length < 10) return alert("اكتب العنوان كامل");
+
+    const order = {
+      phone, 
+      size: sizeText.split(" - ")[0],
+      price: sizeText.split(" ")[2] + " جنيه",
+      address,
+      time: new Date()
+    };
+
+    db.collection("orders").add(order).then(() => {
+      const msgClient = `اهلا بيك في كشري أبو خالد 🍲✨%0a%0aطلبك اترسل بنجاح!%0aالحجم: ${order.size}%0aالسعر: ${order.price}%0aالعنوان: ${address}%0a%0aهيوصلك خلال ١٥ دقيقة بالكتير إن شاء الله 🚴♂️%0a%0aشكراً لثقتك فينا من ١٩٦٠`;
+      const msgOwner = `طلب جديد يا وحش!%0a%0aالرقم: ${phone}%0aالحجم: ${order.size}%0aالسعر: ${order.price}%0aالعنوان: ${address}%0aالوقت: ${new Date().toLocaleString('ar-EG')}`;
+
+      window.open(`https://wa.me/${phone}?text=${msgClient}`, '_blank');
+      setTimeout(() => window.open(`https://wa.me/${OWNER_NUMBER}?text=${msgOwner}`, '_blank'), 1500);
+      sound.play();
+
+      document.getElementById("success").style.display = "block";
+      document.getElementById("success").scrollIntoView();
+    });
+  }
+
+  function loadOrders() {
+    db.collection("orders").orderBy("time", "desc").get().then(snap => {
+      const tbody = document.querySelector("#table tbody");
+      tbody.innerHTML = "";
+      snap.forEach(doc => {
+        const o = doc.data();
+        const tr = document.createElement("tr");
+        tr.classList.add("new");
+        tr.innerHTML = `<td>${new Date(o.time.toDate()).toLocaleString('ar-EG')}</td>
+                        <td><a href="https://wa.me/${o.phone}" style="color:#0f0">${o.phone}</a></td>
+                        <td>${o.size}</td><td>${o.price}</td><td>${o.address}</td>`;
+        tbody.appendChild(tr);
+      });
+    });
+  }
+</script>
+</body>
+</html>
